@@ -28,7 +28,10 @@ struct Album {
     Lagu* firstChild;
 };
 
+struct BstNode;
+
 struct ListAlbum {
+    BstNode* songIndex = nullptr;
     ListAlbum() = default;
     ~ListAlbum();
     ListAlbum(const ListAlbum&) = delete;
