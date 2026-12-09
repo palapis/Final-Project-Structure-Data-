@@ -2,6 +2,7 @@
 #include <ostream>
 
 Album* createParent(const InfoAlbum& info) {
+    if (info.id <= 0 || info.tahun <= 0) return nullptr;
     return new Album{info, nullptr, nullptr};
 }
 
@@ -28,12 +29,14 @@ bool insertParent(ListAlbum& list, Album* baru) {
 }
 
 std::string formatDuration(int totalSeconds) {
-    int seconds = totalSeconds % 60;
-    return std::to_string(totalSeconds / 60) + ":" +
+    const long long magnitude = totalSeconds < 0 ? -static_cast<long long>(totalSeconds) : totalSeconds;
+    const long long seconds = magnitude % 60;
+    return (totalSeconds < 0 ? "-" : "") + std::to_string(magnitude / 60) + ":" +
            (seconds < 10 ? "0" : "") + std::to_string(seconds);
 }
 
 Lagu* createChild(const InfoLagu& info) {
+    if (info.id <= 0 || info.durasiDetik <= 0) return nullptr;
     return new Lagu{info, nullptr};
 }
 
@@ -49,16 +52,19 @@ Lagu* findChild(const ListAlbum& list, int idAlbum, int idLagu) {
 bool insertChild(ListAlbum& list, int idAlbum, Lagu* baru) {
     if (baru == nullptr) return false;
     Album* parent = findParent(list, idAlbum);
-    if (parent == nullptr || findChild(list, idAlbum, baru->data.id) != nullptr) {
+    if (parent == nullptr) {
         delete baru;
         return false;
     }
-    if (parent->firstChild == nullptr) parent->firstChild = baru;
-    else {
-        Lagu* akhir = parent->firstChild;
-        while (akhir->next != nullptr) akhir = akhir->next;
-        akhir->next = baru;
+    Lagu** tautan = &parent->firstChild;
+    while (*tautan != nullptr) {
+        if ((*tautan)->data.id == baru->data.id) {
+            delete baru;
+            return false;
+        }
+        tautan = &(*tautan)->next;
     }
+    *tautan = baru;
     return true;
 }
 
@@ -105,12 +111,8 @@ void printParent(const ListAlbum& list, std::ostream& out) {
     }
 }
 
-void printChild(const ListAlbum& list, int idAlbum, std::ostream& out) {
-    Album* parent = findParent(list, idAlbum);
-    if (parent == nullptr) {
-        out << "Album not found.\n";
-        return;
-    }
+namespace {
+void printSongs(const Album* parent, std::ostream& out) {
     if (parent->firstChild == nullptr) {
         out << "  No songs yet.\n";
         return;
@@ -119,6 +121,13 @@ void printChild(const ListAlbum& list, int idAlbum, std::ostream& out) {
         out << "  [" << p->data.id << "] " << p->data.judul
             << " - " << formatDuration(p->data.durasiDetik) << "\n";
     }
+}
+}
+
+void printChild(const ListAlbum& list, int idAlbum, std::ostream& out) {
+    Album* parent = findParent(list, idAlbum);
+    if (parent == nullptr) out << "Album not found.\n";
+    else printSongs(parent, out);
 }
 
 void printAll(const ListAlbum& list, std::ostream& out) {
@@ -129,7 +138,7 @@ void printAll(const ListAlbum& list, std::ostream& out) {
     for (Album* p = list.first; p != nullptr; p = p->next) {
         out << "[" << p->data.id << "] " << p->data.judul
             << " - " << p->data.artis << " (" << p->data.tahun << ")\n";
-        printChild(list, p->data.id, out);
+        printSongs(p, out);
     }
 }
 
@@ -145,4 +154,8 @@ void clearList(ListAlbum& list) {
         }
         delete p;
     }
+}
+
+ListAlbum::~ListAlbum() {
+    clearList(*this);
 }
