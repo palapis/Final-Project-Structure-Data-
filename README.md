@@ -1,10 +1,8 @@
-# Album Musik: Album dan Lagu
+# Album Musik: Album dan Lagu — MLL + BST
 
-Tugas Besar Struktur Data, menggunakan **Multi Linked List (MLL)** dan ditulis dalam **C++17**.
+Tugas Besar Struktur Data, menggunakan **Multi Linked List (MLL)** dan **Binary Search Tree (BST)**, ditulis dalam **C++17**.
 
-Program konsol untuk mencatat album musik dan lagu di dalamnya. Satu album punya banyak lagu, sedangkan satu node lagu hanya tergabung di satu album. Album dan lagu dicari berdasarkan ID melalui penelusuran linked list.
-
-Versi ini memakai relasi **satu-ke-banyak (Album → Lagu)**. BST dan sistem playlist banyak-ke-banyak belum diimplementasikan.
+Program konsol untuk mencatat album musik dan lagu di dalamnya. MLL menyimpan relasi satu-ke-banyak antara album dan lagu. BST menjadi indeks pencarian lagu, dan selalu diperbarui ketika lagu ditambah atau dihapus.
 
 ## Anggota Kelompok
 
@@ -18,68 +16,76 @@ Versi ini memakai relasi **satu-ke-banyak (Album → Lagu)**. BST dan sistem pla
 
 | Struktur | Isi |
 |---|---|
-| Parent (`Album`) | ID album, judul, artis, tahun rilis, pointer `next`, dan `firstChild` |
-| Child (`Lagu`) | ID lagu, judul, durasi dalam detik, dan pointer `next` |
-| List utama (`ListAlbum`) | Pointer `first` ke album pertama |
+| Parent MLL (`Album`) | ID album, judul, artis, tahun rilis, `next`, dan `firstChild` |
+| Child MLL (`Lagu`) | ID lagu, judul, durasi dalam detik, dan `next` |
+| BST (`BstNode`) | ID album, ID lagu, pointer ke lagu MLL, serta `left` dan `right` |
+| Pengelola (`ListAlbum`) | Pointer album pertama dan root indeks lagu (`songIndex`) |
 
 ## Fitur
-
 ### MLL: album dan lagu
 
-- Tambah album, hapus album beserta lagunya, cari album, dan tampilkan seluruh album.
-- Tambah lagu ke album yang tersedia, hapus lagu, cari lagu, dan tampilkan lagu berdasarkan album.
-- Tampilkan seluruh album beserta daftar lagunya.
-- Tolak ID album duplikat dan ID lagu duplikat di album yang sama.
+- Tambah album, hapus album beserta lagunya, cari album, dan tampilkan album.
+- Tambah lagu, hapus lagu, cari lagu, dan tampilkan lagu berdasarkan album.
+- Tampilkan seluruh album beserta lagunya.
+- Tolak ID album duplikat dan ID lagu duplikat dalam album yang sama.
+
+### BST: indeks lagu
+
+- Insert otomatis ketika lagu ditambahkan.
+- Cari lagu berdasarkan ID album dan ID lagu.
+- Hapus node daun, node dengan satu anak, dan node dengan dua anak.
+- Traversal **in-order, pre-order, post-order, dan reverse in-order**.
+- Tampilkan kunci terendah dan tertinggi.
+- Hitung jumlah node dan tinggi pohon. Pohon kosong memiliki tinggi 0; satu node memiliki tinggi 1.
+- Hapus lagu dari menu BST dengan pembaruan MLL dan BST sekaligus.
 
 ### Fitur pendukung
 
-- Muat data contoh berupa **3 album dan 5 lagu** ketika daftar masih kosong.
-- Validasi input angka, teks kosong, ID, tahun rilis, dan format durasi.
-- Kembali dari submenu dengan pilihan `0. Back`.
-- Keluar dengan `0. Exit` dan membersihkan alokasi memori. Input yang berakhir (EOF) juga ditangani.
+- Data contoh: 3 album dan 5 lagu; dimuat hanya jika daftar kosong.
+- Validasi integer, ID/tahun positif, teks kosong, dan format durasi.
+- Spasi awal/akhir pada teks dan durasi dihapus.
+- Penanganan EOF dan pembersihan memori saat keluar.
 
-### Aturan input
+## Struktur Folder
 
-- ID album, ID lagu, dan tahun rilis harus berupa integer positif.
-- Judul dan artis tidak boleh kosong atau hanya berisi whitespace. Spasi di awal dan akhir dihapus.
-- Durasi harus berformat `M:SS`, dengan bagian detik dua digit dari `00` sampai `59`.
-- Durasi harus lebih dari nol dan tidak melebihi `INT_MAX` detik. `0:00`, `3:60`, dan durasi negatif ditolak.
-- Spasi di sekitar durasi diterima, misalnya ` 3:15 `.
-- Album tujuan harus tersedia sebelum lagu ditambahkan. ID yang tidak valid atau duplikat ditolak sebelum program meminta detail berikutnya.
+```text
+.
+├── album_mll.h / album_mll.cpp    ADT Multi Linked List dan integrasi indeks
+├── bst.h / bst.cpp                ADT Binary Search Tree
+├── main.cpp                      menu, validasi input, dan data contoh
+├── run.cmd                       compile dan jalankan di Windows
+├── album_lagu.exe                executable Windows x64
+├── README.md
+├── Laporan_Final_MLL_BST.docx     laporan implementasi dan pengujian
+├── Laporan_Final_MLL_BST.pdf      hasil ekspor laporan
+├── tests/                        pengujian MLL, BST, CLI, dan memori
+├── screenshots/                  screenshot aktual dan INDEX.html
+└── evidence/                     log, bukti RED/GREEN, coverage, dan verifikasi
+```
 
 ## Cara Menjalankan
 
-Butuh compiler C++ yang mendukung **C++17**, g++` dari MinGW/MSYS2 di Windows.
-
-### Windows:
-
-Buka folder proyek, lalu jalankan `run.cmd`. Script mencari compiler, melakukan build, lalu menjalankan program. Untuk memakai hasil build yang sudah tersedia, jalankan `album_lagu.exe` langsung.
-
-### Windows: compile manual
-
-Jalankan dari folder yang berisi `main.cpp` dan `album_mll.cpp`:
+Compiler C++17, misalnya `g++` dari MinGW/MSYS2. Jalankan dari folder utama:
 
 ```bat
-g++ -std=c++17 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -static main.cpp album_mll.cpp -o album_lagu.exe
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -static main.cpp album_mll.cpp bst.cpp -o album_lagu.exe
 ```
 
-Jalankan di Command Prompt:
+Command Prompt:
 
 ```bat
 album_lagu.exe
 ```
 
-Atau di PowerShell:
+PowerShell:
 
 ```powershell
 .\album_lagu.exe
 ```
 
-Executable yang disertakan dibangun untuk Windows x64. Build dan pengujian paket ini diverifikasi pada Windows dengan GCC 16.1.0; pengujian Linux/macOS belum dilakukan.
-
 ## Menu Program
 
-Program dimulai dengan **daftar kosong**. Pilih menu utama **4** untuk memuat data contoh; data tidak dimuat otomatis.
+Program mulai dengan daftar kosong. Pilih **4** untuk memuat data contoh.
 
 ```text
 === MLL MUSIC ALBUMS AND SONGS ===
@@ -87,78 +93,63 @@ Program dimulai dengan **daftar kosong**. Pilih menu utama **4** untuk memuat da
 2. Manage songs
 3. Show all
 4. Load sample data (3 albums, 5 songs)
+5. Song index (BST)
 0. Exit
 ```
 
-| Menu utama | Isi |
+| Menu | Isi |
 |---|---|
-| `1. Manage albums` | Tambah, hapus, cari, dan tampilkan album |
-| `2. Manage songs` | Tambah, hapus, cari, dan tampilkan lagu berdasarkan album |
-| `3. Show all` | Tampilkan seluruh album beserta lagunya |
-| `4. Load sample data` | Muat 3 album dan 5 lagu jika daftar kosong |
-| `0. Exit` | Bersihkan memori dan akhiri program |
+| 1. Manage albums | Tambah, hapus, cari, dan tampilkan album |
+| 2. Manage songs | Tambah, hapus, cari, dan tampilkan lagu berdasarkan album |
+| 3. Show all | Tampilkan seluruh relasi Album–Lagu |
+| 4. Load sample data | Muat tiga album dan lima lagu beserta indeks BST |
+| 5. Song index (BST) | Cari, traversal, kunci minimum/maksimum, jumlah/tinggi, dan hapus lagu |
+| 0. Exit | Bersihkan kedua struktur dan keluar |
 
-Submenu album:
+Submenu BST:
 
 ```text
---- MANAGE ALBUMS ---
-1. Add album
-2. Delete album
-3. Find album
-4. Show albums
+--- SONG INDEX (BST) ---
+1. Find song (BST)
+2. In-order
+3. Pre-order
+4. Post-order
+5. Reverse in-order
+6. Lowest/highest key
+7. Node count and tree height
+8. Delete song (MLL + BST)
 0. Back
 ```
 
-Submenu lagu:
+Setelah memilih menu utama **4**, kemudian **5 → 2**, bagian keluaran traversal in-order adalah:
 
 ```text
---- MANAGE SONGS ---
-1. Add song
-2. Delete song
-3. Find song
-4. Show songs by album
-0. Back
-```
-
-### Contoh data awal
-
-Dari sesi baru, pilih menu **4**, kemudian **3**. Berikut bagian keluaran datanya:
-
-```text
-[1] Sky - Nara (2024)
-  [11] Dawn - 2:25
-  [12] Noon - 3:28
-[2] Earth - Sora (2025)
-  [21] Rain - 3:00
-  [22] Rainbow - 3:40
-  [23] Night - 3:15
-[3] Ocean - Mira (2026)
-  No songs yet.
-```
-
-Contoh mencari lagu: pilih menu utama **2**, pilihan **3. Find song**, masukkan Album ID **2** dan Song ID **21**:
-
-```text
-Found: Rain (3:00)
-```
-
-Jika data contoh dimuat ketika daftar belum kosong, program menampilkan:
-
-```text
-Sample data can only be loaded when the list is empty.
+Album 1 | [11] Dawn - 2:25
+Album 1 | [12] Noon - 3:28
+Album 2 | [21] Rain - 3:00
+Album 2 | [22] Rainbow - 3:40
+Album 2 | [23] Night - 3:15
 ```
 
 ## Skenario Demo
 
-Mulai dari sesi baru. Angka pilihan berikut mengikuti posisi menu yang sedang aktif.
+Mulai dari sesi baru:
 
-1. **Menu utama 4:** muat data contoh, lalu **menu utama 3** untuk melihat tiga album dan lima lagu. Album Ocean masih kosong.
-2. **Menu utama 2 → pilihan 3:** masukkan Album ID `2` dan Song ID `21`. Hasilnya `Found: Rain (3:00)`.
-3. **Masih di submenu lagu, pilihan 1:** masukkan Album ID `3`, Song ID `31`, judul `Waves`, dan durasi `4:10`. Program menampilkan `Song added.`.
-4. **Submenu lagu, pilihan 4:** masukkan Album ID `3`. Lagu Waves tampil dengan durasi `4:10`.
-5. **Submenu lagu, pilihan 2:** masukkan Album ID `2` dan Song ID `21` untuk menghapus Rain. Pilih **4** dengan Album ID `2`; yang tersisa adalah Rainbow dan Night.
-6. **Submenu lagu 0 → menu utama 1 → pilihan 3:** masukkan Album ID `2`. Program menampilkan `Found: Earth - Sora (2025)`.
-7. **Submenu album, pilihan 2:** masukkan Album ID `2`. Album Earth dan seluruh lagu yang masih dimilikinya dihapus. Pilihan **4** menampilkan Sky dan Ocean.
-8. **Submenu album 0 → menu utama 3:** periksa hasil akhir. Earth sudah tidak ada, sedangkan Waves tetap berada di Ocean.
-9. **Menu utama 4:** coba muat data contoh lagi. Operasi ditolak karena daftar belum kosong.
-10. **Menu utama 0:** program menampilkan `Program finished.` dan berhenti.
+1. **Menu utama 4:** muat data contoh.
+2. **Menu utama 5 → pilihan 2:** lihat seluruh indeks melalui in-order.
+3. **Submenu BST, pilihan 7:** periksa jumlah node dan tinggi pohon.
+4. **Submenu BST, pilihan 1:** masukkan Album ID `2`, Song ID `21`. Hasilnya `BST found: Rain (3:00)`.
+5. **BST 0 → menu utama 2 → pilihan 1:** tambahkan lagu ke album `1`, ID `5`, judul `Prelude`, durasi `1:30`. Pilih `0` untuk kembali.
+6. **Menu utama 5 → pilihan 3:** pre-order kini menunjukkan root `(1,11)` dengan cabang kiri `(1,5)` dan cabang kanan `(1,12)`.
+7. **Submenu BST, pilihan 8:** hapus Album ID `1`, Song ID `11`. Ini menguji penghapusan root dengan dua anak; lagu Dawn juga hilang dari MLL.
+8. **Submenu BST, pilihan 1:** cari kembali `(1,11)`. Hasilnya `Song not found in BST.`. Pilihan `2` menunjukkan indeks yang tersisa.
+9. **BST 0 → menu utama 1 → pilihan 2:** hapus album `2`, lalu kembali dengan `0`. Buka menu `5 → 7`; semua indeks milik Earth ikut dihapus.
+10. **BST 0 → menu utama 0:** program membebaskan memori kedua struktur dan berhenti.
+
+
+## Ketentuan Implementasi
+
+- ADT MLL dan BST dipisahkan menjadi header dan file implementasi.
+- Kedua struktur benar-benar terhubung: insert/delete lagu memperbarui keduanya, dan pencarian lagu memakai BST.
+- Daftar album/lagu bukan variabel global aplikasi; data diteruskan melalui parameter.
+- Node indeks tidak membebaskan lagu yang dirujuknya. Pemilik lagu adalah MLL.
