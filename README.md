@@ -1,5 +1,5 @@
-# Final Structure Data - Multi Linked List\n
+# Final Structure Data - Multi Linked List
 
-Naufal Nafiz Fathurrahman \n
-Gyio Rangga Satria \n
-Aqila Fathatulayya \n
+Naufal Nafiz Fathurrahman,
+Gyio Rangga Satria,
+Aqila Fathatulayya 
