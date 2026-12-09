@@ -3,9 +3,17 @@
 #include <iostream>
 #include <regex>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 
 namespace {
+std::string trim(const std::string& text) {
+    const std::string whitespace = std::string(" \t\n\v\f") + char(13);
+    const auto first = text.find_first_not_of(whitespace);
+    if (first == std::string::npos) return "";
+    return text.substr(first, text.find_last_not_of(whitespace) - first + 1);
+}
+
 bool bacaAngka(const std::string& label, int& nilai) {
     std::string baris;
     while (true) {
@@ -22,7 +30,8 @@ bool bacaTeks(const std::string& label, std::string& hasil) {
     while (true) {
         std::cout << label;
         if (!std::getline(std::cin, hasil)) return false;
-        if (hasil.find_first_not_of(" \t") != std::string::npos) return true;
+        hasil = trim(hasil);
+        if (!hasil.empty()) return true;
         std::cout << "Text cannot be empty.\n";
     }
 }
@@ -34,6 +43,7 @@ bool bacaDurasi(int& totalSeconds) {
         std::cout << "Duration (M:SS): ";
         if (!std::getline(std::cin, baris)) return false;
         std::smatch bagian;
+        baris = trim(baris);
         if (std::regex_match(baris, bagian, format)) {
             try {
                 long long menit = std::stoll(bagian[1].str());
@@ -75,7 +85,7 @@ void menu() {
               << "0. Exit\n";
 }
 
-// false menandakan input berakhir (EOF), termasuk saat mengisi formulir.
+
 bool menuAlbum(ListAlbum& daftar) {
     int pilihan, idAlbum;
     while (true) {
@@ -91,12 +101,20 @@ bool menuAlbum(ListAlbum& daftar) {
         }
         if (!bacaAngka("Album ID: ", idAlbum)) return false;
         if (pilihan == 1) {
+            if (idAlbum <= 0) {
+                std::cout << "Album ID must be positive.\n";
+                continue;
+            }
+            if (findParent(daftar, idAlbum) != nullptr) {
+                std::cout << "Album ID already exists.\n";
+                continue;
+            }
             InfoAlbum info{idAlbum, "", "", 0};
             if (!bacaTeks("Album title: ", info.judul) ||
                 !bacaTeks("Artist: ", info.artis) ||
                 !bacaAngka("Release year: ", info.tahun)) return false;
-            if (info.id <= 0 || info.tahun <= 0) {
-                std::cout << "ID and year must be positive.\n";
+            if (info.tahun <= 0) {
+                std::cout << "Release year must be positive.\n";
                 continue;
             }
             std::cout << (insertParent(daftar, createParent(info)) ?
@@ -107,7 +125,8 @@ bool menuAlbum(ListAlbum& daftar) {
         } else {
             Album* p = findParent(daftar, idAlbum);
             if (p == nullptr) std::cout << "Album not found.\n";
-            else std::cout << "Found: " << p->data.judul << " - " << p->data.artis << "\n";
+            else std::cout << "Found: " << p->data.judul << " - " << p->data.artis
+                           << " (" << p->data.tahun << ")\n";
         }
     }
 }
@@ -126,19 +145,23 @@ bool menuLagu(ListAlbum& daftar) {
         }
         if (!bacaAngka("Album ID: ", idAlbum)) return false;
         if (pilihan == 4) { printChild(daftar, idAlbum, std::cout); continue; }
+        if (pilihan == 1 && findParent(daftar, idAlbum) == nullptr) {
+            std::cout << "Album not found.\n";
+            continue;
+        }
         if (!bacaAngka("Song ID: ", idLagu)) return false;
         if (pilihan == 1) {
+            if (idLagu <= 0) {
+                std::cout << "Song ID must be positive.\n";
+                continue;
+            }
+            if (findChild(daftar, idAlbum, idLagu) != nullptr) {
+                std::cout << "Song ID already exists in this album.\n";
+                continue;
+            }
             InfoLagu info{idLagu, "", 0};
             if (!bacaTeks("Song title: ", info.judul) ||
                 !bacaDurasi(info.durasiDetik)) return false;
-            if (info.id <= 0 || info.durasiDetik <= 0) {
-                std::cout << "ID and duration must be positive.\n";
-                continue;
-            }
-            if (findParent(daftar, idAlbum) == nullptr) {
-                std::cout << "Album not found.\n";
-                continue;
-            }
             std::cout << (insertChild(daftar, idAlbum, createChild(info)) ?
                           "Song added.\n" : "Song ID already exists in this album.\n");
         } else if (pilihan == 2) {
@@ -152,7 +175,7 @@ bool menuLagu(ListAlbum& daftar) {
         }
     }
 }
-} // namespace
+}
 
 int main() {
     ListAlbum daftar;
