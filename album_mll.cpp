@@ -27,6 +27,12 @@ bool insertParent(ListAlbum& list, Album* baru) {
     return true;
 }
 
+std::string formatDuration(int totalSeconds) {
+    int seconds = totalSeconds % 60;
+    return std::to_string(totalSeconds / 60) + ":" +
+           (seconds < 10 ? "0" : "") + std::to_string(seconds);
+}
+
 Lagu* createChild(const InfoLagu& info) {
     return new Lagu{info, nullptr};
 }
@@ -111,7 +117,7 @@ void printChild(const ListAlbum& list, int idAlbum, std::ostream& out) {
     }
     for (Lagu* p = parent->firstChild; p != nullptr; p = p->next) {
         out << "  [" << p->data.id << "] " << p->data.judul
-            << " - " << p->data.durasiDetik << " seconds\n";
+            << " - " << formatDuration(p->data.durasiDetik) << "\n";
     }
 }
 
