@@ -29,10 +29,13 @@ struct Album {
 };
 
 struct ListAlbum {
+    ListAlbum() = default;
+    ~ListAlbum();
+    ListAlbum(const ListAlbum&) = delete;
+    ListAlbum& operator=(const ListAlbum&) = delete;
     Album* first = nullptr;
 };
 
-// Saat insert gagal (ID duplikat/parent tidak ditemukan), node baru dibebaskan
 Album* createParent(const InfoAlbum& info);
 bool insertParent(ListAlbum& list, Album* baru);
 Album* findParent(const ListAlbum& list, int id);
