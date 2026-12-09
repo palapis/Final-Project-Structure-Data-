@@ -1,4 +1,5 @@
 #include "album_mll.h"
+#include "bst.h"
 #include <climits>
 #include <iostream>
 #include <regex>
@@ -82,9 +83,9 @@ void menu() {
               << "2. Manage songs\n"
               << "3. Show all\n"
               << "4. Load sample data (3 albums, 5 songs)\n"
+              << "5. Song index (BST)\n"
               << "0. Exit\n";
 }
-
 
 bool menuAlbum(ListAlbum& daftar) {
     int pilihan, idAlbum;
@@ -175,7 +176,46 @@ bool menuLagu(ListAlbum& daftar) {
         }
     }
 }
+bool menuBST(ListAlbum& daftar) {
+    int pilihan, albumId, songId;
+    while (true) {
+        std::cout << "\n--- SONG INDEX (BST) ---\n"
+                  << "1. Find song (BST)\n2. In-order\n3. Pre-order\n4. Post-order\n"
+                  << "5. Reverse in-order\n6. Lowest/highest key\n"
+                  << "7. Node count and tree height\n8. Delete song (MLL + BST)\n0. Back\n";
+        if (!bacaAngka("BST option: ", pilihan)) return false;
+        if (pilihan == 0) return true;
+        if (pilihan == 1 || pilihan == 8) {
+            if (!bacaAngka("Album ID: ", albumId) || !bacaAngka("Song ID: ", songId)) return false;
+            if (pilihan == 8) {
+                std::cout << (deleteChild(daftar, albumId, songId) ?
+                              "Song deleted from MLL and BST.\n" : "Song or album not found.\n");
+            } else {
+                const BstNode* found = findBST(daftar.songIndex, albumId, songId);
+                if (found == nullptr) std::cout << "Song not found in BST.\n";
+                else std::cout << "BST found: " << found->song->data.judul << " ("
+                               << formatDuration(found->song->data.durasiDetik) << ")\n";
+            }
+        } else if (pilihan >= 2 && pilihan <= 5) {
+            const Traversal orders[]{Traversal::InOrder, Traversal::PreOrder,
+                                     Traversal::PostOrder, Traversal::ReverseInOrder};
+            const char* names[]{"In-order:", "Pre-order:", "Post-order:", "Reverse in-order:"};
+            std::cout << names[pilihan - 2] << '\n';
+            if (daftar.songIndex == nullptr) std::cout << "Song index is empty.\n";
+            else printBST(daftar.songIndex, orders[pilihan - 2], std::cout);
+        } else if (pilihan == 6) {
+            const BstNode* low = minBST(daftar.songIndex);
+            const BstNode* high = maxBST(daftar.songIndex);
+            if (low == nullptr) std::cout << "Song index is empty.\n";
+            else std::cout << "Lowest key: (" << low->albumId << ", " << low->songId << ")\n"
+                           << "Highest key: (" << high->albumId << ", " << high->songId << ")\n";
+        } else if (pilihan == 7) {
+            std::cout << "BST nodes: " << countBST(daftar.songIndex) << '\n'
+                      << "BST height: " << heightBST(daftar.songIndex) << '\n';
+        } else std::cout << "Invalid option.\n";
+    }
 }
+} 
 
 int main() {
     ListAlbum daftar;
@@ -187,7 +227,8 @@ int main() {
         else if (pilihan == 2 && !menuLagu(daftar)) break;
         else if (pilihan == 3) printAll(daftar, std::cout);
         else if (pilihan == 4) isiDemo(daftar);
-        else if (pilihan < 1 || pilihan > 4) std::cout << "Invalid option.\n";
+        else if (pilihan == 5) { if (!menuBST(daftar)) break; }
+        else if (pilihan < 1 || pilihan > 5) std::cout << "Invalid option.\n";
     }
     clearList(daftar);
     std::cout << "Program finished.\n";
