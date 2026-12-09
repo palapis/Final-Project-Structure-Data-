@@ -1,5 +1,7 @@
 #include "album_mll.h"
+#include <climits>
 #include <iostream>
+#include <regex>
 #include <sstream>
 #include <string>
 
@@ -22,6 +24,29 @@ bool bacaTeks(const std::string& label, std::string& hasil) {
         if (!std::getline(std::cin, hasil)) return false;
         if (hasil.find_first_not_of(" \t") != std::string::npos) return true;
         std::cout << "Text cannot be empty.\n";
+    }
+}
+
+bool bacaDurasi(int& totalSeconds) {
+    static const std::regex format(R"(^([0-9]+):([0-5][0-9])$)");
+    std::string baris;
+    while (true) {
+        std::cout << "Duration (M:SS): ";
+        if (!std::getline(std::cin, baris)) return false;
+        std::smatch bagian;
+        if (std::regex_match(baris, bagian, format)) {
+            try {
+                long long menit = std::stoll(bagian[1].str());
+                int detik = std::stoi(bagian[2].str());
+                if (menit <= (INT_MAX - detik) / 60 && menit * 60 + detik > 0) {
+                    totalSeconds = static_cast<int>(menit * 60 + detik);
+                    return true;
+                }
+            } catch (const std::out_of_range&) {
+                // Durasi yang melebihi batas integer diminta ulang.
+            }
+        }
+        std::cout << "Enter duration as M:SS (e.g. 3:15), greater than zero.\n";
     }
 }
 
@@ -105,7 +130,7 @@ bool menuLagu(ListAlbum& daftar) {
         if (pilihan == 1) {
             InfoLagu info{idLagu, "", 0};
             if (!bacaTeks("Song title: ", info.judul) ||
-                !bacaAngka("Duration (seconds): ", info.durasiDetik)) return false;
+                !bacaDurasi(info.durasiDetik)) return false;
             if (info.id <= 0 || info.durasiDetik <= 0) {
                 std::cout << "ID and duration must be positive.\n";
                 continue;
@@ -123,7 +148,7 @@ bool menuLagu(ListAlbum& daftar) {
             Lagu* p = findChild(daftar, idAlbum, idLagu);
             if (p == nullptr) std::cout << "Song or album not found.\n";
             else std::cout << "Found: " << p->data.judul
-                           << " (" << p->data.durasiDetik << " seconds)\n";
+                           << " (" << formatDuration(p->data.durasiDetik) << ")\n";
         }
     }
 }
