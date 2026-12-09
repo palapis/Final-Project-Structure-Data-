@@ -1,4 +1,5 @@
 #include "album_mll.h"
+#include "bst.h"
 #include <ostream>
 
 Album* createParent(const InfoAlbum& info) {
@@ -41,12 +42,8 @@ Lagu* createChild(const InfoLagu& info) {
 }
 
 Lagu* findChild(const ListAlbum& list, int idAlbum, int idLagu) {
-    Album* parent = findParent(list, idAlbum);
-    if (parent == nullptr) return nullptr;
-    for (Lagu* p = parent->firstChild; p != nullptr; p = p->next) {
-        if (p->data.id == idLagu) return p;
-    }
-    return nullptr;
+    const BstNode* entry = findBST(list.songIndex, idAlbum, idLagu);
+    return entry == nullptr ? nullptr : entry->song;
 }
 
 bool insertChild(ListAlbum& list, int idAlbum, Lagu* baru) {
@@ -56,14 +53,17 @@ bool insertChild(ListAlbum& list, int idAlbum, Lagu* baru) {
         delete baru;
         return false;
     }
-    Lagu** tautan = &parent->firstChild;
-    while (*tautan != nullptr) {
-        if ((*tautan)->data.id == baru->data.id) {
+    try {
+        if (!insertBST(list.songIndex, idAlbum, baru->data.id, baru)) {
             delete baru;
             return false;
         }
-        tautan = &(*tautan)->next;
+    } catch (...) {
+        delete baru;
+        throw;
     }
+    Lagu** tautan = &parent->firstChild;
+    while (*tautan != nullptr) tautan = &(*tautan)->next;
     *tautan = baru;
     return true;
 }
@@ -77,6 +77,7 @@ bool deleteChild(ListAlbum& list, int idAlbum, int idLagu) {
     }
     if (*tautan == nullptr) return false;
     Lagu* hapus = *tautan;
+    deleteBST(list.songIndex, idAlbum, idLagu);
     *tautan = hapus->next;
     delete hapus;
     return true;
@@ -93,6 +94,7 @@ bool deleteParent(ListAlbum& list, int id) {
     Lagu* anak = hapus->firstChild;
     while (anak != nullptr) {
         Lagu* berikutnya = anak->next;
+        deleteBST(list.songIndex, id, anak->data.id);
         delete anak;
         anak = berikutnya;
     }
@@ -122,7 +124,7 @@ void printSongs(const Album* parent, std::ostream& out) {
             << " - " << formatDuration(p->data.durasiDetik) << "\n";
     }
 }
-}
+} // namespace
 
 void printChild(const ListAlbum& list, int idAlbum, std::ostream& out) {
     Album* parent = findParent(list, idAlbum);
@@ -143,6 +145,7 @@ void printAll(const ListAlbum& list, std::ostream& out) {
 }
 
 void clearList(ListAlbum& list) {
+    clearBST(list.songIndex);
     while (list.first != nullptr) {
         Album* p = list.first;
         list.first = p->next;
