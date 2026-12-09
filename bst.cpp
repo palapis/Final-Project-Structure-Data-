@@ -39,7 +39,7 @@ bool deleteBST(BstNode*& root, int albumId, int songId) {
     if (*link == nullptr) return false;
     BstNode* removed = *link;
     if (removed->left != nullptr && removed->right != nullptr) {
-        // Copy the successor entry, then unlink only its index node, not the borrowed song.
+       
         BstNode** successor = &removed->right;
         while ((*successor)->left != nullptr) successor = &(*successor)->left;
         BstNode* next = *successor;
